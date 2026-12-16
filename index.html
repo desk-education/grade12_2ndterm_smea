@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grade 12 2nd Term TRA — SMEA Interactive Analytics Dashboard | Don Vicente Rama Memorial National High School</title>
+  <!-- Tailwind CSS for responsive presentation layout -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js for crisp, animated, interactive data visualizations -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Inter & JetBrains Mono Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Smooth transitions and print-friendly presentation layout */
+    * { box-sizing: border-box; }
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .card-elevated {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 16px -4px rgba(15, 23, 42, 0.06);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card-elevated:hover {
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.1);
+    }
+    .strand-pill-active {
+      background-color: #1e3a8a !important;
+      color: #ffffff !important;
+      border-color: #1e3a8a !important;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+      .card-elevated { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased">
+
+  <!-- ==================== PRESENTATION HEADER ==================== -->
+  <header class="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <!-- School Branding + Report Title -->
+      <div class="flex items-start sm:items-center gap-3.5">
+        <!-- Official DepEd Seal & School Logo Cluster -->
+        <div class="flex items-center gap-2 shrink-0">
+          <a href="https://www.teacherph.com/deped-seal-deped-logo/" target="_blank" rel="noopener noreferrer" title="Department of Education (DepEd) Official Seal" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white p-1 shadow-md border-2 border-amber-400/80 flex items-center justify-center overflow-hidden">
+            <img
+              src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQV7XGJejvLEQgrN74escP7VoKGvZQi25L7A5c3DyeXUyA3JID6pSbLXcF4&s=10"
+              onerror="this.onerror=null; this.src='https://www.teacherph.com/wp-content/uploads/2021/09/DepEd-Seal.png';"
+              alt="DepEd Official Seal"
+              class="w-full h-full object-contain rounded-full"
+            />
+          </a>
+          <a href="https://www.google.com/goto?url=CAESZwHEIkXXEYtVW6uP-6eUgoIsKUjMG5ykuJ40yG9QPyxZEYjOT69Pg1eoXe8OVFeiYdIEQ36kISCgcWiqB0zOzrhL5WzEDFbTIECrNf4GBdrG_nYVI23eOpFZgjdGm22YB2oGdGEIZvM" target="_blank" rel="noopener noreferrer" title="Don Vicente Rama Memorial National High School Official Logo" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white p-1 shadow-md border-2 border-sky-400/80 flex items-center justify-center overflow-hidden">
+            <img
+              id="schoolLogoImg"
+              src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSY7EOKkuYWjqErsc6hZCtntRBwk8_iTxFnysQKSASwWQ&s=10"
+              onerror="this.style.display='none'; document.getElementById('schoolLogoFallback').classList.remove('hidden');"
+              alt="Don Vicente Rama Memorial National High School Logo"
+              class="w-full h-full object-contain rounded-full"
+            />
+            <div id="schoolLogoFallback" class="hidden w-full h-full rounded-full bg-gradient-to-br from-blue-900 to-sky-700 text-white flex flex-col items-center justify-center text-center leading-none p-0.5">
+              <span class="text-[9px] font-extrabold tracking-tighter text-amber-300">DVRM</span>
+              <span class="text-[8px] font-bold tracking-tight">NHS</span>
+            </div>
+          </a>
+        </div>
+
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-amber-300">
+            Department of Education • Region VII • Division of Cebu City • South District 1
+          </div>
+          <div class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-snug">
+            Don Vicente Rama Memorial National High School
+          </div>
+          <div class="text-[11px] text-slate-300">
+            Macopa Street, Basak Pardo, Cebu City, South District 1
+          </div>
+
+          <div class="mt-2 pt-1.5 border-t border-white/15 flex flex-wrap items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-sky-500/20 border border-sky-400/30 text-[10px] font-bold uppercase tracking-wider text-sky-300">SMEA Report</span>
+            <h1 class="text-sm sm:text-base font-bold text-white">
+              Grade 12 (2nd Term) Target vs. Actual (TRA) Consolidation
+            </h1>
+          </div>
+
+          <div class="mt-1 flex flex-wrap items-center gap-2 text-xs text-sky-200">
+            <span class="text-slate-300 font-medium">Prepared by:</span>
+            <span id="presenterNameHeader" contenteditable="true" spellcheck="false" title="Click to edit presenter name" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/15 focus:bg-sky-500/25 border border-sky-400/40 font-bold text-white focus:outline-none">Mhuddy T. Dagatan</span>
+            <span class="text-slate-400 hidden sm:inline">•</span>
+            <span id="presenterRoleHeader" contenteditable="true" spellcheck="false" title="Click to edit role or title" class="text-slate-300 hover:text-white focus:outline-none border-b border-dashed border-slate-500">Grade 12 SMEA Consolidation Presenter</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Presentation Controls -->
+      <div class="flex flex-wrap items-center gap-2 no-print shrink-0">
+        <button id="btnToggleDataLabels" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-xs font-semibold text-emerald-200 border border-emerald-400/40 flex items-center gap-1.5 transition" title="Toggle exact numeric values directly on chart bars">
+          <span>🏷️</span>
+          <span id="dataLabelsText">Bar Labels: ON</span>
+        </button>
+        <button id="btnFullscreen" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white border border-white/15 flex items-center gap-1.5 transition" title="Toggle Fullscreen Classroom Presentation Mode">
+          <span>🖥️</span>
+          <span id="fullscreenLabel">Present</span>
+        </button>
+        <button id="btnToggleTheme" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white border border-white/15 flex items-center gap-1.5 transition">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">Dark Projector Mode</span>
+        </button>
+        <button onclick="window.print()" class="px-3.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold shadow flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          <span>Print / Export PDF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN DASHBOARD CONTENT ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- 1. EXECUTIVE KPI SUMMARY CARDS -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- KPI 1: Total Enrolment -->
+      <div class="card-elevated rounded-2xl p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span id="kpiEnrolTitle" class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Enrolment (CPAR)</span>
+          <span class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">👥</span>
+        </div>
+        <div class="mt-3">
+          <div id="kpiEnrolTotal" class="text-3xl font-extrabold font-mono text-slate-900">963</div>
+          <div class="text-xs text-slate-500 mt-1 flex items-center gap-2">
+            <span id="kpiEnrolMale" class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-semibold">472 Male (49.0%)</span>
+            <span id="kpiEnrolFemale" class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 font-semibold">491 Female (51.0%)</span>
+          </div>
+        </div>
+        <div id="kpiEnrolSub" class="mt-3 pt-2.5 border-t border-slate-100 text-[11px] text-slate-500 font-medium">
+          Across <strong>21 Sections</strong> in <strong>8 Tracks / Strands</strong>
+        </div>
+      </div>
+
+      <!-- KPI 2: Overall MPS -->
+      <div class="card-elevated rounded-2xl p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span id="kpiMpsTitle" class="text-xs font-bold uppercase tracking-wider text-slate-500">Overall Actual MPS</span>
+          <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold">📊</span>
+        </div>
+        <div class="mt-3">
+          <div class="flex items-baseline gap-2">
+            <span id="kpiMpsActual" class="text-3xl font-extrabold font-mono text-slate-900">76.09%</span>
+            <span id="kpiMpsVarBadge" class="text-xs font-mono font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">-0.88% vs Target</span>
+          </div>
+          <div class="text-xs text-slate-500 mt-1">
+            Term Target MPS: <strong id="kpiMpsTarget" class="font-mono text-slate-700">76.97%</strong>
+          </div>
+        </div>
+        <div id="kpiMpsSub" class="mt-3 pt-2.5 border-t border-slate-100 text-[11px] text-slate-500 font-medium">
+          5 of 8 Strands exceeded MPS Target
+        </div>
+      </div>
+
+      <!-- KPI 3: Overall Passing Rate -->
+      <div class="card-elevated rounded-2xl p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span id="kpiPassTitle" class="text-xs font-bold uppercase tracking-wider text-slate-500">Overall Passing Rate</span>
+          <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">🎓</span>
+        </div>
+        <div class="mt-3">
+          <div class="flex items-baseline gap-2">
+            <span id="kpiPassActual" class="text-3xl font-extrabold font-mono text-emerald-600">99.90%</span>
+            <span id="kpiPassVarBadge" class="text-xs font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">+2.57% vs Target</span>
+          </div>
+          <div id="kpiPassRatio" class="text-xs text-slate-500 mt-1">
+            <strong class="font-mono text-slate-700">962 / 963</strong> Learners Passed (Target: 97.33%)
+          </div>
+        </div>
+        <div id="kpiPassSub" class="mt-3 pt-2.5 border-t border-slate-100 text-[11px] text-slate-500 font-medium">
+          7 of 8 Strands achieved <strong>100% Passing</strong>
+        </div>
+      </div>
+
+      <!-- KPI 4: Retention & At-Risk Status -->
+      <div class="card-elevated rounded-2xl p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Retention &amp; Risk</span>
+          <span class="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold">🛡️</span>
+        </div>
+        <div class="mt-3">
+          <div class="flex items-baseline gap-2">
+            <span class="text-3xl font-extrabold font-mono text-slate-900">0</span>
+            <span class="text-sm font-bold text-slate-600">Dropouts</span>
+          </div>
+          <div id="kpiRiskNote" class="text-xs text-slate-500 mt-1">
+            Only <strong class="text-rose-600">1 learner</strong> (<span class="font-mono">HUMSS 3</span>) below passing
+          </div>
+        </div>
+        <div id="kpiRiskSub" class="mt-3 pt-2.5 border-t border-slate-100 text-[11px] text-slate-500 font-medium">
+          100% Learner Retention Rate in 2nd Term
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. INTERACTIVE STRAND FILTER RIBBON -->
+    <section class="card-elevated rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+      <div class="flex items-center gap-2">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Filter Presentation View:</span>
+      </div>
+      <div id="strandFilterBar" class="flex flex-wrap items-center gap-1.5">
+        <button data-strand="ALL" class="strand-pill strand-pill-active px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-bold transition">All Strands (21 Sections)</button>
+        <button data-strand="ABM" class="strand-pill px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-xs font-semibold transition">ABM</button>
+        <button data-strand="GAS" class="strand-pill px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-xs font-semibold transition">GAS</button>
+        <button data-strand="HUMSS" class="strand-pill px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-xs font-semibold transition">HUMSS</button>
+        <button data-strand="STEM" class="strand-pill px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-xs font-semibold transition">STEM</button>
+        <button data-strand="ARTS & DESIGN" class="strand-pill px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-xs font-semibold transition">ARTS &amp; DESIGN</button>
+        <button data-strand="HE" class="strand-pill px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-xs font-semibold transition">HE</button>
+        <button data-strand="HEI" class="strand-pill px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-xs font-semibold transition">HEI</button>
+        <button data-strand="HI" class="strand-pill px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-xs font-semibold transition">HI</button>
+      </div>
+    </section>
+
+    <!-- 3. PRIMARY CHARTS ROW: TARGET VS ACTUAL MPS & VARIANCE -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Chart 1: Grouped Bar Chart (Target MPS vs Actual MPS) -->
+      <div class="lg:col-span-7 card-elevated rounded-2xl p-5 flex flex-col">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900" id="mainChartTitle">Target vs. Actual Mean Percentage Score (MPS) by Strand</h2>
+            <p class="text-xs text-slate-500" id="mainChartSubtitle">Hover over any bar to inspect exact target, actual score, and variance</p>
+          </div>
+          <span class="text-[11px] font-mono px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 font-semibold self-start">Mastery Benchmark</span>
+        </div>
+        <div class="relative flex-1 min-h-[300px]">
+          <canvas id="mpsComparisonChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Chart 2: Horizontal Diverging Variance Bar Chart -->
+      <div class="lg:col-span-5 card-elevated rounded-2xl p-5 flex flex-col">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">MPS Variance Gap (Actual − Target)</h2>
+            <p class="text-xs text-slate-500">Green indicates target exceeded; Red indicates mastery gap</p>
+          </div>
+          <span class="text-[11px] font-mono px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 font-semibold self-start">Variance (%)</span>
+        </div>
+        <div class="relative flex-1 min-h-[300px]">
+          <canvas id="varianceChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. SECONDARY CHARTS ROW: ENROLMENT DEMOGRAPHICS & PASSING RATE -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Chart 3: Enrolment Breakdown (Male vs Female Stacked Bar) -->
+      <div class="lg:col-span-6 card-elevated rounded-2xl p-5 flex flex-col">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Learner Enrolment by Sex &amp; Strand</h2>
+            <p class="text-xs text-slate-500">Total CPAR cohort distribution (N = 963 learners across 21 sections)</p>
+          </div>
+          <span class="text-[11px] font-mono px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 font-semibold">472M / 491F</span>
+        </div>
+        <div class="relative flex-1 min-h-[270px]">
+          <canvas id="enrolmentChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Chart 4: Target vs Actual Passing Rate -->
+      <div class="lg:col-span-6 card-elevated rounded-2xl p-5 flex flex-col">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Target vs. Actual Passing Rate (%)</h2>
+            <p class="text-xs text-slate-500">Every strand surpassed its 2nd Term passing rate target</p>
+          </div>
+          <span class="text-[11px] font-mono px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 font-semibold">99.90% Overall</span>
+        </div>
+        <div class="relative flex-1 min-h-[270px]">
+          <canvas id="passingChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. SECTION-LEVEL DRILLDOWN TABLE & SMEA ACTION INSIGHTS -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Detailed Section Table -->
+      <div class="lg:col-span-8 card-elevated rounded-2xl overflow-hidden flex flex-col">
+        <div class="p-5 border-b border-slate-200 flex flex-col gap-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-slate-900" id="tableHeaderTitle">Complete Section-Level TRA Breakdown (21 Sections)</h2>
+              <p class="text-xs text-slate-500">Click any column header to sort, or click a section row to view its SMEA spotlight</p>
+            </div>
+            <div class="flex items-center gap-2 self-start">
+              <span id="tableCountBadge" class="text-xs font-mono font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">Showing 21 Sections</span>
+              <button id="btnExportCsv" class="no-print px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold shadow-sm transition flex items-center gap-1" title="Download current table view as Excel-compatible CSV">
+                <span>⬇️</span>
+                <span>Export CSV</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Interactive Section Search & Performance Status Filter -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 no-print">
+            <div class="relative flex-1">
+              <input id="sectionSearchInput" type="text" placeholder="Search section or strand (e.g. ABM 1, GAS, STEM, HEI 1, HI 2)..." class="w-full pl-8 pr-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500" />
+              <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs">🔍</span>
+            </div>
+            <select id="sectionStatusFilter" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/40">
+              <option value="ALL">All Statuses</option>
+              <option value="EXCEEDED">Met / Exceeded MPS Target</option>
+              <option value="GAP">Below MPS Target (Focus)</option>
+            </select>
+          </div>
+        </div>
+        <div class="overflow-x-auto max-h-[420px]">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-slate-50 text-slate-600 uppercase tracking-wider text-[11px] sticky top-0 border-b border-slate-200 z-10">
+              <tr>
+                <th class="py-3 px-4 font-bold">Strand</th>
+                <th class="py-3 px-4 font-bold">Section</th>
+                <th class="py-3 px-4 font-bold text-center">Enrolment (M/F)</th>
+                <th class="py-3 px-4 font-bold text-right cursor-pointer hover:text-blue-600" onclick="sortTableBy('targetMps')">Target MPS ⇅</th>
+                <th class="py-3 px-4 font-bold text-right cursor-pointer hover:text-blue-600" onclick="sortTableBy('actualMps')">Actual MPS ⇅</th>
+                <th class="py-3 px-4 font-bold text-right cursor-pointer hover:text-blue-600" onclick="sortTableBy('variance')">Variance ⇅</th>
+                <th class="py-3 px-4 font-bold text-right">Pass Rate</th>
+              </tr>
+            </thead>
+            <tbody id="sectionTableBody" class="divide-y divide-slate-100 font-mono">
+              <!-- Populated dynamically via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SMEA Executive Takeaways & Action Plan Card -->
+      <div class="lg:col-span-4 card-elevated rounded-2xl p-5 flex flex-col justify-between space-y-4">
+        <div class="space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-bold text-slate-900">SMEA Key Findings &amp; Action Plan</h2>
+            <span class="text-xs font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800">2nd Term</span>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1">
+            <div class="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
+              <span>🏆</span> Benchmark Strands (Exceeded Targets)
+            </div>
+            <p class="text-xs text-emerald-800 leading-relaxed">
+              <strong>ABM (80.70%, +3.37%)</strong>, <strong>HEI (77.77%, +2.27%)</strong>, <strong>HE (76.70%, +1.70%)</strong>, <strong>ARTS &amp; DESIGN (77.45%, +1.45%)</strong>, and <strong>GAS (77.15%, +1.15%)</strong> surpassed all MPS and passing targets. Share benchmark strategies in School LAC sessions.
+            </p>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 space-y-1">
+            <div class="text-xs font-bold text-rose-900 flex items-center gap-1.5">
+              <span>🎯</span> Priority Mastery Interventions
+            </div>
+            <p class="text-xs text-rose-800 leading-relaxed">
+              <strong>HI (-4.63%)</strong>, <strong>HUMSS (-4.00%)</strong>, and <strong>STEM (-3.35%)</strong> showed high passing rates (99.57%–100%) but lagged in summative exam MPS. Conduct item analysis on least-mastered competencies.
+            </p>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 space-y-1">
+            <div class="text-xs font-bold text-amber-900 flex items-center gap-1.5">
+              <span>📋</span> Individualized Learner Support
+            </div>
+            <p class="text-xs text-amber-800 leading-relaxed">
+              Provide targeted remediation modules and teacher mentoring for the <strong>1 at-risk learner in HUMSS 3</strong> and borderline scorers prior to graduation clearance.
+            </p>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between">
+          <span>Source: Grade 12 2nd Term TRA</span>
+          <span class="font-mono font-semibold text-slate-700">0 Dropouts Recorded</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-white border-t border-slate-200 py-5 px-4 text-xs text-slate-600 mt-8">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-5">
+      <div class="text-center md:text-left">
+        <div class="font-bold text-slate-900">Don Vicente Rama Memorial National High School</div>
+        <div class="text-[11px] text-slate-500">Macopa Street, Basak Pardo, Cebu City, South District 1 • Department of Education</div>
+        <div class="text-[11px] text-slate-500 mt-0.5">Grade 12 2nd Term Target vs. Actual (TRA) — SMEA Consolidation Report</div>
+      </div>
+      <div class="flex flex-col sm:flex-row items-center gap-6 border-t md:border-t-0 pt-3 md:pt-0 border-slate-200">
+        <div class="text-center sm:text-right">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Prepared &amp; Consolidated By</div>
+          <div id="presenterNameFooter" class="text-sm font-extrabold text-slate-900 mt-0.5">Mhuddy T. Dagatan</div>
+          <div id="presenterRoleFooter" class="text-[11px] text-slate-500">Grade 12 SMEA Consolidation Presenter</div>
+        </div>
+        <div class="hidden sm:block h-9 w-px bg-slate-200"></div>
+        <div class="text-center sm:text-right">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Noted &amp; Approved By</div>
+          <div id="schoolHeadNameFooter" contenteditable="true" spellcheck="false" title="Click to edit School Head / Principal name" class="text-sm font-extrabold text-slate-900 mt-0.5 px-1.5 rounded hover:bg-slate-100 focus:outline-none focus:ring-1 focus:ring-blue-400">School Principal / Head</div>
+          <div id="schoolHeadRoleFooter" contenteditable="true" spellcheck="false" title="Click to edit School Head designation" class="text-[11px] text-slate-500 px-1.5 rounded hover:bg-slate-100 focus:outline-none">Don Vicente Rama Memorial NHS</div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== SECTION SPOTLIGHT MODAL (CLICK ANY TABLE ROW) ==================== -->
+  <div id="sectionSpotlightModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white border border-slate-200 rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-gradient-to-r from-slate-900 to-blue-950 text-white flex items-center justify-between">
+        <div>
+          <div id="spotStrandBadge" class="text-[10px] font-bold uppercase tracking-wider text-sky-300">STRAND</div>
+          <h3 id="spotSectionTitle" class="text-lg font-extrabold">Section Name</h3>
+        </div>
+        <button id="btnCloseSpotlight" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center">&times;</button>
+      </div>
+      <div id="spotModalBody" class="p-5 space-y-4 text-xs text-slate-700">
+        <!-- Populated dynamically when a section row is clicked -->
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
+        <button id="btnDismissSpotlight" class="px-4 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">Close Spotlight</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== INTERACTIVE CHART & TABLE SCRIPT ==================== -->
+  <script>
+    // Complete verified dataset from Grade_12_2nd_Term_TRA_for_SMEA_Report (1).xlsx (CPAR Enrolment: 472 Male, 491 Female = 963 Total across 21 Sections)
+    const STRAND_SUMMARY = [
+      { strand: 'ABM', sections: 3, male: 40, female: 92, total: 132, targetMps: 77.33, actualMps: 80.70, variance: 3.37, targetPass: 98.00, actualPass: 100.00 },
+      { strand: 'GAS', sections: 1, male: 22, female: 24, total: 46, targetMps: 76.00, actualMps: 77.15, variance: 1.15, targetPass: 97.00, actualPass: 100.00 },
+      { strand: 'HUMSS', sections: 5, male: 123, female: 112, total: 235, targetMps: 77.60, actualMps: 73.60, variance: -4.00, targetPass: 98.00, actualPass: 99.57 },
+      { strand: 'STEM', sections: 3, male: 70, female: 71, total: 141, targetMps: 80.00, actualMps: 76.65, variance: -3.35, targetPass: 100.00, actualPass: 100.00 },
+      { strand: 'ARTS & DESIGN', sections: 1, male: 17, female: 22, total: 39, targetMps: 76.00, actualMps: 77.45, variance: 1.45, targetPass: 98.00, actualPass: 100.00 },
+      { strand: 'HE', sections: 2, male: 27, female: 64, total: 91, targetMps: 75.00, actualMps: 76.70, variance: 1.70, targetPass: 95.00, actualPass: 100.00 },
+      { strand: 'HEI', sections: 2, male: 55, female: 35, total: 90, targetMps: 75.50, actualMps: 77.77, variance: 2.27, targetPass: 95.00, actualPass: 100.00 },
+      { strand: 'HI', sections: 4, male: 118, female: 71, total: 189, targetMps: 76.80, actualMps: 72.17, variance: -4.63, targetPass: 98.00, actualPass: 100.00 }
+    ];
+
+    const SECTION_DATA = [
+      { strand: 'ABM', section: 'ABM 1', male: 14, female: 31, total: 45, targetMps: 78.00, actualMps: 82.06, variance: 4.06, passRate: 100.00 },
+      { strand: 'ABM', section: 'ABM 2', male: 13, female: 31, total: 44, targetMps: 77.00, actualMps: 80.02, variance: 3.02, passRate: 100.00 },
+      { strand: 'ABM', section: 'ABM 3', male: 13, female: 30, total: 43, targetMps: 77.00, actualMps: 80.03, variance: 3.03, passRate: 100.00 },
+
+      { strand: 'GAS', section: 'GAS', male: 22, female: 24, total: 46, targetMps: 76.00, actualMps: 77.15, variance: 1.15, passRate: 100.00 },
+
+      { strand: 'HUMSS', section: 'HUMSS 1', male: 25, female: 23, total: 48, targetMps: 79.00, actualMps: 75.77, variance: -3.23, passRate: 100.00 },
+      { strand: 'HUMSS', section: 'HUMSS 2', male: 25, female: 22, total: 47, targetMps: 78.00, actualMps: 74.56, variance: -3.44, passRate: 100.00 },
+      { strand: 'HUMSS', section: 'HUMSS 3', male: 24, female: 23, total: 47, targetMps: 77.00, actualMps: 71.93, variance: -5.07, passRate: 97.87 },
+      { strand: 'HUMSS', section: 'HUMSS 4', male: 24, female: 22, total: 46, targetMps: 77.00, actualMps: 73.24, variance: -3.76, passRate: 100.00 },
+      { strand: 'HUMSS', section: 'HUMSS 5', male: 25, female: 22, total: 47, targetMps: 77.00, actualMps: 72.52, variance: -4.48, passRate: 100.00 },
+
+      { strand: 'STEM', section: 'STEM 1', male: 24, female: 24, total: 48, targetMps: 82.00, actualMps: 78.00, variance: -4.00, passRate: 100.00 },
+      { strand: 'STEM', section: 'STEM 2', male: 23, female: 24, total: 47, targetMps: 80.00, actualMps: 76.62, variance: -3.38, passRate: 100.00 },
+      { strand: 'STEM', section: 'STEM 3', male: 23, female: 23, total: 46, targetMps: 78.00, actualMps: 75.34, variance: -2.66, passRate: 100.00 },
+
+      { strand: 'ARTS & DESIGN', section: 'ARTS & DESIGN', male: 17, female: 22, total: 39, targetMps: 76.00, actualMps: 77.45, variance: 1.45, passRate: 100.00 },
+
+      { strand: 'HE', section: 'HE 1', male: 14, female: 32, total: 46, targetMps: 75.00, actualMps: 76.83, variance: 1.83, passRate: 100.00 },
+      { strand: 'HE', section: 'HE 2', male: 13, female: 32, total: 45, targetMps: 75.00, actualMps: 76.57, variance: 1.57, passRate: 100.00 },
+
+      { strand: 'HEI', section: 'HEI 1', male: 28, female: 18, total: 46, targetMps: 76.00, actualMps: 79.31, variance: 3.31, passRate: 100.00 },
+      { strand: 'HEI', section: 'HEI 2', male: 27, female: 17, total: 44, targetMps: 75.00, actualMps: 76.22, variance: 1.22, passRate: 100.00 },
+
+      { strand: 'HI', section: 'HI 1', male: 30, female: 18, total: 48, targetMps: 76.80, actualMps: 73.10, variance: -3.70, passRate: 100.00 },
+      { strand: 'HI', section: 'HI 2', male: 30, female: 18, total: 48, targetMps: 76.80, actualMps: 72.45, variance: -4.35, passRate: 100.00 },
+      { strand: 'HI', section: 'HI 3', male: 29, female: 18, total: 47, targetMps: 76.80, actualMps: 71.75, variance: -5.05, passRate: 100.00 },
+      { strand: 'HI', section: 'HI 4', male: 29, female: 17, total: 46, targetMps: 76.80, actualMps: 71.37, variance: -5.43, passRate: 100.00 }
+    ];
+
+    let activeStrandFilter = 'ALL';
+    let currentSortKey = null;
+    let currentSortAsc = false;
+    let isDarkMode = false;
+    let showBarLabels = true;
+
+    let mpsChartInstance = null;
+    let varianceChartInstance = null;
+    let enrolmentChartInstance = null;
+    let passingChartInstance = null;
+
+    // ==================== CUSTOM CHART.JS ON-BAR DATA LABELS PLUGIN ====================
+    const barValueLabelsPlugin = {
+      id: 'barValueLabels',
+      afterDatasetsDraw(chart) {
+        if (!showBarLabels) return;
+        const { ctx, config } = chart;
+        const chartType = config.type;
+        const isHorizontal = chart.options.indexAxis === 'y';
+        const textColor = isDarkMode ? '#f1f5f9' : '#0f172a';
+
+        ctx.save();
+        ctx.font = '700 10px "JetBrains Mono", monospace';
+        ctx.fillStyle = textColor;
+
+        chart.data.datasets.forEach((dataset, datasetIndex) => {
+          const meta = chart.getDatasetMeta(datasetIndex);
+          if (meta.hidden) return;
+
+          meta.data.forEach((element, index) => {
+            const rawVal = dataset.data[index];
+            if (rawVal === null || rawVal === undefined) return;
+
+            let labelText = '';
+            if (chart.canvas.id === 'varianceChart') {
+              labelText = (rawVal >= 0 ? '+' : '') + Number(rawVal).toFixed(2) + '%';
+            } else if (chart.canvas.id === 'enrolmentChart') {
+              labelText = String(rawVal);
+            } else {
+              labelText = Number(rawVal).toFixed(1) + '%';
+            }
+
+            if (chartType === 'bar' && isHorizontal) {
+              ctx.textBaseline = 'middle';
+              if (rawVal >= 0) {
+                ctx.textAlign = 'left';
+                ctx.fillText(labelText, element.x + 5, element.y);
+              } else {
+                ctx.textAlign = 'right';
+                ctx.fillText(labelText, element.x - 5, element.y);
+              }
+            } else if (chartType === 'bar' && chart.canvas.id === 'enrolmentChart') {
+              // Draw inside stacked enrolment segments for clarity
+              const barHeight = Math.abs(element.base - element.y);
+              if (barHeight >= 14) {
+                ctx.fillStyle = '#ffffff';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(labelText, element.x, element.y + barHeight / 2);
+                ctx.fillStyle = textColor;
+              }
+            } else if (chartType === 'bar') {
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'bottom';
+              ctx.fillText(labelText, element.x, element.y - 4);
+            } else if (chartType === 'line') {
+              ctx.textAlign = 'center';
+              ctx.textBaseline = datasetIndex === 0 ? 'top' : 'bottom';
+              const yOffset = datasetIndex === 0 ? 7 : -7;
+              ctx.fillText(labelText, element.x, element.y + yOffset);
+            }
+          });
+        });
+
+        ctx.restore();
+      }
+    };
+
+    // ==================== FILTERED DATA HELPERS ====================
+    function getFilteredStrands() {
+      if (activeStrandFilter === 'ALL') return STRAND_SUMMARY;
+      return STRAND_SUMMARY.filter(s => s.strand === activeStrandFilter);
+    }
+
+    function getFilteredSections() {
+      const searchQuery = (document.getElementById('sectionSearchInput')?.value || '').trim().toLowerCase();
+      const statusFilter = document.getElementById('sectionStatusFilter')?.value || 'ALL';
+
+      let rows = SECTION_DATA.filter(item => {
+        const matchStrand = activeStrandFilter === 'ALL' || item.strand === activeStrandFilter;
+        const matchSearch = !searchQuery ||
+          item.section.toLowerCase().includes(searchQuery) ||
+          item.strand.toLowerCase().includes(searchQuery);
+        const matchStatus = statusFilter === 'ALL' ||
+          (statusFilter === 'EXCEEDED' && item.variance >= 0) ||
+          (statusFilter === 'GAP' && item.variance < 0);
+        return matchStrand && matchSearch && matchStatus;
+      });
+
+      if (currentSortKey) {
+        rows = [...rows].sort((a, b) => {
+          const diff = a[currentSortKey] - b[currentSortKey];
+          return currentSortAsc ? diff : -diff;
+        });
+      }
+      return rows;
+    }
+
+    // ==================== LIVE STRAND-REACTIVE KPI CARDS ====================
+    function updateKpiCards() {
+      const sections = activeStrandFilter === 'ALL'
+        ? SECTION_DATA
+        : SECTION_DATA.filter(s => s.strand === activeStrandFilter);
+      const strands = getFilteredStrands();
+
+      const totalMale = sections.reduce((sum, s) => sum + s.male, 0);
+      const totalFemale = sections.reduce((sum, s) => sum + s.female, 0);
+      const totalLearners = totalMale + totalFemale;
+      const malePct = totalLearners ? ((totalMale / totalLearners) * 100).toFixed(1) : '0.0';
+      const femalePct = totalLearners ? ((totalFemale / totalLearners) * 100).toFixed(1) : '0.0';
+
+      // Weighted averages by section or strand summary
+      let targetMps, actualMps, variance, targetPass, actualPass, passedLearners;
+      if (activeStrandFilter === 'ALL') {
+        targetMps = 76.97;
+        actualMps = 76.09;
+        variance = -0.88;
+        targetPass = 97.33;
+        actualPass = 99.90;
+        passedLearners = 962;
+      } else {
+        const st = strands[0];
+        targetMps = st.targetMps;
+        actualMps = st.actualMps;
+        variance = st.variance;
+        targetPass = st.targetPass;
+        actualPass = st.actualPass;
+        passedLearners = Math.round((st.actualPass / 100) * st.total);
+      }
+      const atRiskCount = Math.max(0, totalLearners - passedLearners);
+      const passVariance = Number((actualPass - targetPass).toFixed(2));
+      const exceededCount = activeStrandFilter === 'ALL'
+        ? STRAND_SUMMARY.filter(s => s.variance >= 0).length
+        : sections.filter(s => s.variance >= 0).length;
+
+      // KPI 1: Enrolment
+      document.getElementById('kpiEnrolTitle').textContent =
+        activeStrandFilter === 'ALL' ? 'Total Enrolment (CPAR)' : `${activeStrandFilter} Enrolment`;
+      document.getElementById('kpiEnrolTotal').textContent = totalLearners;
+      document.getElementById('kpiEnrolMale').textContent = `${totalMale} Male (${malePct}%)`;
+      document.getElementById('kpiEnrolFemale').textContent = `${totalFemale} Female (${femalePct}%)`;
+      document.getElementById('kpiEnrolSub').innerHTML = activeStrandFilter === 'ALL'
+        ? `Across <strong>${SECTION_DATA.length} Sections</strong> in <strong>${STRAND_SUMMARY.length} Tracks / Strands</strong>`
+        : `Covering <strong>${sections.length} Section${sections.length > 1 ? 's' : ''}</strong> in <strong>${activeStrandFilter}</strong>`;
+
+      // KPI 2: MPS
+      document.getElementById('kpiMpsTitle').textContent =
+        activeStrandFilter === 'ALL' ? 'Overall Actual MPS' : `${activeStrandFilter} Actual MPS`;
+      document.getElementById('kpiMpsActual').textContent = `${actualMps.toFixed(2)}%`;
+      document.getElementById('kpiMpsTarget').textContent = `${targetMps.toFixed(2)}%`;
+      const mpsBadge = document.getElementById('kpiMpsVarBadge');
+      mpsBadge.textContent = `${variance >= 0 ? '+' : ''}${variance.toFixed(2)}% vs Target`;
+      mpsBadge.className = variance >= 0
+        ? 'text-xs font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800'
+        : 'text-xs font-mono font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+      document.getElementById('kpiMpsSub').textContent = activeStrandFilter === 'ALL'
+        ? `${exceededCount} of ${STRAND_SUMMARY.length} Strands exceeded MPS Target`
+        : `${exceededCount} of ${sections.length} Section${sections.length > 1 ? 's' : ''} met/exceeded Target`;
+
+      // KPI 3: Passing Rate
+      document.getElementById('kpiPassTitle').textContent =
+        activeStrandFilter === 'ALL' ? 'Overall Passing Rate' : `${activeStrandFilter} Passing Rate`;
+      document.getElementById('kpiPassActual').textContent = `${actualPass.toFixed(2)}%`;
+      const passBadge = document.getElementById('kpiPassVarBadge');
+      passBadge.textContent = `${passVariance >= 0 ? '+' : ''}${passVariance.toFixed(2)}% vs Target`;
+      document.getElementById('kpiPassRatio').innerHTML =
+        `<strong class="font-mono text-slate-700">${passedLearners} / ${totalLearners}</strong> Learners Passed (Target: ${targetPass.toFixed(2)}%)`;
+      const perfectStrands = STRAND_SUMMARY.filter(s => s.actualPass >= 100).length;
+      document.getElementById('kpiPassSub').innerHTML = activeStrandFilter === 'ALL'
+        ? `${perfectStrands} of ${STRAND_SUMMARY.length} Strands achieved <strong>100% Passing</strong>`
+        : (atRiskCount === 0 ? 'Achieved <strong>100% Passing Rate</strong> in 2nd Term' : `${passedLearners} passed; ${atRiskCount} learner needs remediation`);
+
+      // KPI 4: Retention & Risk
+      document.getElementById('kpiRiskNote').innerHTML = atRiskCount === 0
+        ? `All <strong class="text-emerald-600">${totalLearners} learners</strong> met passing standards`
+        : `Only <strong class="text-rose-600">${atRiskCount} learner</strong> (<span class="font-mono">HUMSS 3</span>) below passing`;
+    }
+
+    // ==================== CHART.JS THEME & RENDERING ENGINE ====================
+    function getChartPalette() {
+      return {
+        textColor: isDarkMode ? '#cbd5e1' : '#334155',
+        gridColor: isDarkMode ? 'rgba(148, 163, 184, 0.16)' : 'rgba(15, 23, 42, 0.08)',
+        tooltipBg: isDarkMode ? '#0f172a' : '#1e293b'
+      };
+    }
+
+    function renderAllCharts() {
+      try {
+        if (typeof Chart === 'undefined') {
+          console.error('Chart.js library failed to load.');
+          return;
+        }
+
+        const palette = getChartPalette();
+        const isAll = activeStrandFilter === 'ALL';
+        const dataItems = isAll
+          ? STRAND_SUMMARY
+          : SECTION_DATA.filter(s => s.strand === activeStrandFilter);
+
+        const labels = dataItems.map(d => isAll ? d.strand : d.section);
+        const targetMpsData = dataItems.map(d => d.targetMps);
+        const actualMpsData = dataItems.map(d => d.actualMps);
+        const varianceData = dataItems.map(d => d.variance);
+        const maleData = dataItems.map(d => d.male);
+        const femaleData = dataItems.map(d => d.female);
+
+        const strandPassTarget = isAll
+          ? STRAND_SUMMARY.map(s => s.targetPass)
+          : dataItems.map(() => {
+              const st = STRAND_SUMMARY.find(x => x.strand === activeStrandFilter);
+              return st ? st.targetPass : 97.33;
+            });
+        const strandPassActual = isAll
+          ? STRAND_SUMMARY.map(s => s.actualPass)
+          : dataItems.map(d => d.passRate);
+
+        // Update dynamic chart headers
+        document.getElementById('mainChartTitle').textContent = isAll
+          ? 'Target vs. Actual Mean Percentage Score (MPS) by Strand'
+          : `Target vs. Actual MPS — ${activeStrandFilter} Sections`;
+        document.getElementById('mainChartSubtitle').textContent = isAll
+          ? 'Hover over any bar to inspect exact target, actual score, and variance'
+          : `Section-level mastery comparison inside ${activeStrandFilter}`;
+
+        // Destroy existing instances cleanly before redrawing
+        if (mpsChartInstance) mpsChartInstance.destroy();
+        if (varianceChartInstance) varianceChartInstance.destroy();
+        if (enrolmentChartInstance) enrolmentChartInstance.destroy();
+        if (passingChartInstance) passingChartInstance.destroy();
+
+        // 1. Target vs Actual MPS Grouped Bar Chart
+        const ctxMps = document.getElementById('mpsComparisonChart').getContext('2d');
+        mpsChartInstance = new Chart(ctxMps, {
+          type: 'bar',
+          plugins: [barValueLabelsPlugin],
+          data: {
+            labels,
+            datasets: [
+              {
+                label: 'Target MPS (%)',
+                data: targetMpsData,
+                backgroundColor: isDarkMode ? 'rgba(148, 163, 184, 0.45)' : 'rgba(148, 163, 184, 0.55)',
+                borderColor: '#64748b',
+                borderWidth: 1.5,
+                borderRadius: 6
+              },
+              {
+                label: 'Actual MPS (%)',
+                data: actualMpsData,
+                backgroundColor: actualMpsData.map((val, idx) =>
+                  val >= targetMpsData[idx] ? 'rgba(16, 185, 129, 0.85)' : 'rgba(59, 130, 246, 0.85)'
+                ),
+                borderColor: actualMpsData.map((val, idx) =>
+                  val >= targetMpsData[idx] ? '#059669' : '#2563eb'
+                ),
+                borderWidth: 1.5,
+                borderRadius: 6
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            layout: { padding: { top: 20 } },
+            plugins: {
+              legend: { labels: { color: palette.textColor, font: { weight: '600', size: 11 } } },
+              tooltip: {
+                backgroundColor: palette.tooltipBg,
+                callbacks: {
+                  afterBody: (items) => {
+                    const i = items[0].dataIndex;
+                    const v = varianceData[i];
+                    return `Variance: ${v >= 0 ? '+' : ''}${v.toFixed(2)}%`;
+                  }
+                }
+              }
+            },
+            scales: {
+              x: {
+                ticks: { color: palette.textColor, font: { weight: '600', size: 11 } },
+                grid: { display: false }
+              },
+              y: {
+                min: 65,
+                max: 88,
+                ticks: { color: palette.textColor, callback: (v) => v + '%' },
+                grid: { color: palette.gridColor }
+              }
+            }
+          }
+        });
+
+        // 2. Horizontal Diverging Variance Chart (Actual - Target)
+        const ctxVar = document.getElementById('varianceChart').getContext('2d');
+        varianceChartInstance = new Chart(ctxVar, {
+          type: 'bar',
+          plugins: [barValueLabelsPlugin],
+          data: {
+            labels,
+            datasets: [{
+              label: 'MPS Variance (%)',
+              data: varianceData,
+              backgroundColor: varianceData.map(v => v >= 0 ? 'rgba(16, 185, 129, 0.85)' : 'rgba(244, 63, 94, 0.85)'),
+              borderColor: varianceData.map(v => v >= 0 ? '#059669' : '#e11d48'),
+              borderWidth: 1.5,
+              borderRadius: 6
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            layout: { padding: { left: 10, right: 44 } },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: palette.tooltipBg,
+                callbacks: {
+                  label: (ctx) => `Variance: ${ctx.raw >= 0 ? '+' : ''}${Number(ctx.raw).toFixed(2)}%`
+                }
+              }
+            },
+            scales: {
+              x: {
+                min: -7,
+                max: 6,
+                ticks: { color: palette.textColor, callback: (v) => (v > 0 ? '+' : '') + v + '%' },
+                grid: { color: palette.gridColor }
+              },
+              y: {
+                ticks: { color: palette.textColor, font: { weight: '700', size: 11 } },
+                grid: { display: false }
+              }
+            }
+          }
+        });
+
+        // 3. Learner Enrolment Stacked Bar Chart (Male vs Female)
+        const ctxEnrol = document.getElementById('enrolmentChart').getContext('2d');
+        enrolmentChartInstance = new Chart(ctxEnrol, {
+          type: 'bar',
+          plugins: [barValueLabelsPlugin],
+          data: {
+            labels,
+            datasets: [
+              {
+                label: 'Male Learners',
+                data: maleData,
+                backgroundColor: 'rgba(14, 165, 233, 0.85)',
+                borderColor: '#0284c7',
+                borderWidth: 1,
+                borderRadius: 4
+              },
+              {
+                label: 'Female Learners',
+                data: femaleData,
+                backgroundColor: 'rgba(244, 63, 94, 0.82)',
+                borderColor: '#e11d48',
+                borderWidth: 1,
+                borderRadius: 4
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { labels: { color: palette.textColor, font: { weight: '600', size: 11 } } },
+              tooltip: {
+                backgroundColor: palette.tooltipBg,
+                callbacks: {
+                  footer: (items) => {
+                    const i = items[0].dataIndex;
+                    return `Total Enrolment: ${maleData[i] + femaleData[i]}`;
+                  }
+                }
+              }
+            },
+            scales: {
+              x: {
+                stacked: true,
+                ticks: { color: palette.textColor, font: { weight: '600', size: 11 } },
+                grid: { display: false }
+              },
+              y: {
+                stacked: true,
+                beginAtZero: true,
+                ticks: { color: palette.textColor },
+                grid: { color: palette.gridColor }
+              }
+            }
+          }
+        });
+
+        // 4. Target vs Actual Passing Rate Line Comparison Chart
+        const ctxPass = document.getElementById('passingChart').getContext('2d');
+        passingChartInstance = new Chart(ctxPass, {
+          type: 'line',
+          plugins: [barValueLabelsPlugin],
+          data: {
+            labels,
+            datasets: [
+              {
+                label: 'Target Passing Rate (%)',
+                data: strandPassTarget,
+                borderColor: '#f59e0b',
+                backgroundColor: 'rgba(245, 158, 11, 0.15)',
+                borderDash: [5, 5],
+                borderWidth: 2.5,
+                pointRadius: 4,
+                pointBackgroundColor: '#f59e0b',
+                tension: 0.25
+              },
+              {
+                label: 'Actual Passing Rate (%)',
+                data: strandPassActual,
+                borderColor: '#10b981',
+                backgroundColor: 'rgba(16, 185, 129, 0.16)',
+                fill: true,
+                borderWidth: 3,
+                pointRadius: 5,
+                pointBackgroundColor: '#10b981',
+                tension: 0.25
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            layout: { padding: { top: 20, right: 16 } },
+            plugins: {
+              legend: { labels: { color: palette.textColor, font: { weight: '600', size: 11 } } },
+              tooltip: {
+                backgroundColor: palette.tooltipBg,
+                callbacks: {
+                  label: (ctx) => `${ctx.dataset.label}: ${Number(ctx.raw).toFixed(2)}%`
+                }
+              }
+            },
+            scales: {
+              x: {
+                ticks: { color: palette.textColor, font: { weight: '600', size: 11 } },
+                grid: { display: false }
+              },
+              y: {
+                min: 92,
+                max: 101.5,
+                ticks: { color: palette.textColor, callback: (v) => v <= 100 ? v + '%' : '' },
+                grid: { color: palette.gridColor }
+              }
+            }
+          }
+        });
+      } catch (err) {
+        console.error('Error rendering SMEA charts:', err);
+      }
+    }
+
+    // ==================== SECTION TABLE, SORTING, SPOTLIGHT & CSV EXPORT ====================
+    function renderSectionTable() {
+      const tbody = document.getElementById('sectionTableBody');
+      const rows = getFilteredSections();
+      document.getElementById('tableCountBadge').textContent = `Showing ${rows.length} Section${rows.length === 1 ? '' : 's'}`;
+      document.getElementById('tableHeaderTitle').textContent = activeStrandFilter === 'ALL'
+        ? `Complete Section-Level TRA Breakdown (${SECTION_DATA.length} Sections)`
+        : `${activeStrandFilter} Section-Level TRA Breakdown`;
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400 font-sans">No sections match your current search or status filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(row => {
+        const isPos = row.variance >= 0;
+        const varClass = isPos
+          ? 'bg-emerald-100 text-emerald-800'
+          : 'bg-rose-100 text-rose-800';
+        const passClass = row.passRate >= 100
+          ? 'text-emerald-600 font-bold'
+          : 'text-amber-600 font-bold';
+        const hoverRowClass = isDarkMode
+          ? 'hover:bg-slate-800/80 border-slate-800'
+          : 'hover:bg-blue-50/70';
+
+        return `
+          <tr class="cursor-pointer transition ${hoverRowClass}" onclick="openSectionSpotlight('${row.section.replace(/'/g, "\\'")}')">
+            <td class="py-2.5 px-4 font-sans font-bold text-blue-600">${row.strand}</td>
+            <td class="py-2.5 px-4 font-sans font-semibold">${row.section}</td>
+            <td class="py-2.5 px-4 text-center">
+              <span class="font-bold">${row.total}</span>
+              <span class="text-[10px] text-slate-400 ml-1">(${row.male}M/${row.female}F)</span>
+            </td>
+            <td class="py-2.5 px-4 text-right">${row.targetMps.toFixed(2)}%</td>
+            <td class="py-2.5 px-4 text-right font-bold">${row.actualMps.toFixed(2)}%</td>
+            <td class="py-2.5 px-4 text-right">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${varClass}">
+                ${isPos ? '+' : ''}${row.variance.toFixed(2)}%
+              </span>
+            </td>
+            <td class="py-2.5 px-4 text-right ${passClass}">${row.passRate.toFixed(2)}%</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    window.sortTableBy = function(key) {
+      if (currentSortKey === key) {
+        currentSortAsc = !currentSortAsc;
+      } else {
+        currentSortKey = key;
+        currentSortAsc = false;
+      }
+      renderSectionTable();
+    };
+
+    window.openSectionSpotlight = function(sectionName) {
+      const row = SECTION_DATA.find(s => s.section === sectionName);
+      if (!row) return;
+
+      document.getElementById('spotStrandBadge').textContent = `${row.strand} STRAND • GRADE 12 2ND TERM`;
+      document.getElementById('spotSectionTitle').textContent = row.section;
+
+      const isPos = row.variance >= 0;
+      const recommendation = isPos
+        ? `<strong>Benchmark Section:</strong> Exceeded its 2nd Term MPS target by <strong>+${row.variance.toFixed(2)}%</strong> with a <strong>${row.passRate.toFixed(2)}%</strong> passing rate. Document effective formative drills and review practices for School LAC sharing.`
+        : `<strong>Priority Focus:</strong> Recorded a mastery gap of <strong>${row.variance.toFixed(2)}%</strong> relative to its ${row.targetMps.toFixed(2)}% target despite a strong ${row.passRate.toFixed(2)}% passing rate. Conduct item analysis on least-mastered competencies and schedule targeted review sessions.`;
+
+      document.getElementById('spotModalBody').innerHTML = `
+        <div class="grid grid-cols-3 gap-2 font-mono text-center">
+          <div class="p-2.5 rounded-xl bg-slate-100 border border-slate-200">
+            <div class="text-[10px] text-slate-500 uppercase">Enrolment</div>
+            <div class="text-base font-extrabold text-slate-900">${row.total}</div>
+            <div class="text-[10px] text-slate-500">${row.male}M / ${row.female}F</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-100 border border-slate-200">
+            <div class="text-[10px] text-slate-500 uppercase">Actual MPS</div>
+            <div class="text-base font-extrabold ${isPos ? 'text-emerald-600' : 'text-blue-600'}">${row.actualMps.toFixed(2)}%</div>
+            <div class="text-[10px] text-slate-500">Target: ${row.targetMps.toFixed(2)}%</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-100 border border-slate-200">
+            <div class="text-[10px] text-slate-500 uppercase">Pass Rate</div>
+            <div class="text-base font-extrabold text-emerald-600">${row.passRate.toFixed(2)}%</div>
+            <div class="text-[10px] ${isPos ? 'text-emerald-600' : 'text-rose-600'} font-bold">${isPos ? '+' : ''}${row.variance.toFixed(2)}% Var</div>
+          </div>
+        </div>
+        <div class="p-3.5 rounded-xl ${isPos ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900'} border leading-relaxed">
+          ${recommendation}
+        </div>
+      `;
+      document.getElementById('sectionSpotlightModal').classList.remove('hidden');
+    };
+
+    function exportCurrentTableCsv() {
+      const rows = getFilteredSections();
+      const header = ['Strand', 'Section', 'Male', 'Female', 'Total Enrolment', 'Target MPS (%)', 'Actual MPS (%)', 'Variance (%)', 'Pass Rate (%)'];
+      const csvLines = [
+        header.join(','),
+        ...rows.map(r => [
+          `"${r.strand}"`,
+          `"${r.section}"`,
+          r.male,
+          r.female,
+          r.total,
+          r.targetMps.toFixed(2),
+          r.actualMps.toFixed(2),
+          r.variance.toFixed(2),
+          r.passRate.toFixed(2)
+        ].join(','))
+      ];
+      const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const suffix = activeStrandFilter === 'ALL' ? 'All_21_Sections' : activeStrandFilter.replace(/\s+/g, '_');
+      a.download = `DVRMNHS_Grade12_SMEA_${suffix}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // ==================== DARK PROJECTOR MODE & PRESENTATION CONTROLS ====================
+    function applyThemeMode() {
+      const body = document.body;
+      const cards = document.querySelectorAll('.card-elevated');
+      const footer = document.querySelector('footer');
+      const tableHead = document.querySelector('thead');
+      const searchInput = document.getElementById('sectionSearchInput');
+      const statusSelect = document.getElementById('sectionStatusFilter');
+
+      if (isDarkMode) {
+        body.style.backgroundColor = '#0b1120';
+        body.style.color = '#f1f5f9';
+        cards.forEach(c => {
+          c.style.backgroundColor = '#111827';
+          c.style.borderColor = '#1f2937';
+        });
+        if (footer) {
+          footer.style.backgroundColor = '#111827';
+          footer.style.borderColor = '#1f2937';
+          footer.style.color = '#cbd5e1';
+        }
+        if (tableHead) {
+          tableHead.style.backgroundColor = '#1e293b';
+          tableHead.style.color = '#e2e8f0';
+        }
+        if (searchInput) {
+          searchInput.style.backgroundColor = '#0f172a';
+          searchInput.style.borderColor = '#334155';
+          searchInput.style.color = '#f8fafc';
+        }
+        if (statusSelect) {
+          statusSelect.style.backgroundColor = '#0f172a';
+          statusSelect.style.borderColor = '#334155';
+          statusSelect.style.color = '#f8fafc';
+        }
+        document.querySelectorAll('h2, #kpiEnrolTotal, #kpiMpsActual, #presenterNameFooter, #schoolHeadNameFooter').forEach(el => {
+          el.style.color = '#f8fafc';
+        });
+        document.getElementById('themeIcon').textContent = '☀️';
+        document.getElementById('themeLabel').textContent = 'Light Classroom Mode';
+      } else {
+        body.style.backgroundColor = '#f8fafc';
+        body.style.color = '#0f172a';
+        cards.forEach(c => {
+          c.style.backgroundColor = '#ffffff';
+          c.style.borderColor = '#e2e8f0';
+        });
+        if (footer) {
+          footer.style.backgroundColor = '#ffffff';
+          footer.style.borderColor = '#e2e8f0';
+          footer.style.color = '#475569';
+        }
+        if (tableHead) {
+          tableHead.style.backgroundColor = '#f8fafc';
+          tableHead.style.color = '#475569';
+        }
+        if (searchInput) {
+          searchInput.style.backgroundColor = '#f8fafc';
+          searchInput.style.borderColor = '#cbd5e1';
+          searchInput.style.color = '#1e293b';
+        }
+        if (statusSelect) {
+          statusSelect.style.backgroundColor = '#f8fafc';
+          statusSelect.style.borderColor = '#cbd5e1';
+          statusSelect.style.color = '#334155';
+        }
+        document.querySelectorAll('h2, #kpiEnrolTotal, #kpiMpsActual, #presenterNameFooter, #schoolHeadNameFooter').forEach(el => {
+          el.style.color = '';
+        });
+        document.getElementById('themeIcon').textContent = '🌙';
+        document.getElementById('themeLabel').textContent = 'Dark Projector Mode';
+      }
+
+      renderAllCharts();
+      renderSectionTable();
+    }
+
+    // ==================== EDITABLE PRESENTER & SIGNATORY SYNC ====================
+    function setupSignatoryPersistence() {
+      const nameHeader = document.getElementById('presenterNameHeader');
+      const roleHeader = document.getElementById('presenterRoleHeader');
+      const nameFooter = document.getElementById('presenterNameFooter');
+      const roleFooter = document.getElementById('presenterRoleFooter');
+      const headName = document.getElementById('schoolHeadNameFooter');
+      const headRole = document.getElementById('schoolHeadRoleFooter');
+
+      try {
+        const savedName = localStorage.getItem('smea_presenter_name');
+        const savedRole = localStorage.getItem('smea_presenter_role');
+        const savedHead = localStorage.getItem('smea_school_head');
+        const savedHeadRole = localStorage.getItem('smea_school_head_role');
+        if (savedName) { nameHeader.textContent = savedName; nameFooter.textContent = savedName; }
+        if (savedRole) { roleHeader.textContent = savedRole; roleFooter.textContent = savedRole; }
+        if (savedHead) { headName.textContent = savedHead; }
+        if (savedHeadRole) { headRole.textContent = savedHeadRole; }
+      } catch (e) { /* Ignore storage restrictions */ }
+
+      nameHeader.addEventListener('input', () => {
+        nameFooter.textContent = nameHeader.textContent;
+        try { localStorage.setItem('smea_presenter_name', nameHeader.textContent); } catch (e) {}
+      });
+      roleHeader.addEventListener('input', () => {
+        roleFooter.textContent = roleHeader.textContent;
+        try { localStorage.setItem('smea_presenter_role', roleHeader.textContent); } catch (e) {}
+      });
+      headName.addEventListener('input', () => {
+        try { localStorage.setItem('smea_school_head', headName.textContent); } catch (e) {}
+      });
+      headRole.addEventListener('input', () => {
+        try { localStorage.setItem('smea_school_head_role', headRole.textContent); } catch (e) {}
+      });
+    }
+
+    // ==================== EVENT WIRING & INITIAL BOOT ====================
+    function bindDashboardEvents() {
+      // Strand Filter Ribbon
+      document.querySelectorAll('#strandFilterBar .strand-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeStrandFilter = btn.dataset.strand;
+          document.querySelectorAll('#strandFilterBar .strand-pill').forEach(b => {
+            b.classList.toggle('strand-pill-active', b.dataset.strand === activeStrandFilter);
+          });
+          updateKpiCards();
+          renderAllCharts();
+          renderSectionTable();
+        });
+      });
+
+      // Search & Status Filters
+      document.getElementById('sectionSearchInput').addEventListener('input', renderSectionTable);
+      document.getElementById('sectionStatusFilter').addEventListener('change', renderSectionTable);
+      document.getElementById('btnExportCsv').addEventListener('click', exportCurrentTableCsv);
+
+      // Bar Data Labels Toggle
+      document.getElementById('btnToggleDataLabels').addEventListener('click', () => {
+        showBarLabels = !showBarLabels;
+        document.getElementById('dataLabelsText').textContent = showBarLabels ? 'Bar Labels: ON' : 'Bar Labels: OFF';
+        renderAllCharts();
+      });
+
+      // Dark Projector Mode Toggle
+      document.getElementById('btnToggleTheme').addEventListener('click', () => {
+        isDarkMode = !isDarkMode;
+        applyThemeMode();
+      });
+
+      // Fullscreen Presentation Mode
+      document.getElementById('btnFullscreen').addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => {});
+          document.getElementById('fullscreenLabel').textContent = 'Exit Fullscreen';
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+          document.getElementById('fullscreenLabel').textContent = 'Present';
+        }
+      });
+
+      // Spotlight Modal Close Controls
+      const closeModal = () => document.getElementById('sectionSpotlightModal').classList.add('hidden');
+      document.getElementById('btnCloseSpotlight').addEventListener('click', closeModal);
+      document.getElementById('btnDismissSpotlight').addEventListener('click', closeModal);
+      document.getElementById('sectionSpotlightModal').addEventListener('click', (e) => {
+        if (e.target.id === 'sectionSpotlightModal') closeModal();
+      });
+    }
+
+    window.addEventListener('load', () => {
+      setupSignatoryPersistence();
+      bindDashboardEvents();
+      updateKpiCards();
+      renderAllCharts();
+      renderSectionTable();
+    });
+  </script>
+</body>
+</html>
